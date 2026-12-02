@@ -1,0 +1,24 @@
+{
+    "name": "stkpro/filament-block-editor",
+    "description": "NextPress (Tiptap) block editor as a Filament v4 form field, with PHP-defined site components.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.3",
+        "filament/filament": "^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Stkpro\\FilamentBlockEditor\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Stkpro\\FilamentBlockEditor\\FilamentBlockEditorServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

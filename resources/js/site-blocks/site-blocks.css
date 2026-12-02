@@ -1,0 +1,103 @@
+/*
+ * Satış kartı. Yalnızca --site-* değişkenlerini kullanır; böylece editör
+ * kanvasında (açık/koyu) ve ileride sitede temaya uyar.
+ */
+.stk-product-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-radius-large);
+  background: var(--site-bg);
+  color: var(--site-text);
+  font-family: var(--site-font-body);
+  max-width: 22rem;
+}
+
+.stk-product-card[data-variant="wide"] {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  max-width: none;
+}
+
+.stk-product-card[data-empty] {
+  border-style: dashed;
+  max-width: none;
+}
+
+.stk-product-card__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--site-surface);
+}
+
+.stk-product-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+}
+
+.stk-product-card__eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--site-muted);
+}
+
+.stk-product-card__title {
+  margin: 0;
+  font-family: var(--site-font-heading);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.stk-product-card__text,
+.stk-product-card__hint {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--site-muted);
+}
+
+.stk-product-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.stk-product-card__price {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* .stk-product-card a: editör kanvasındaki .np-content a (link rengi, alt çizgi) kuralını geçer. */
+.stk-product-card a.stk-product-card__cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border-radius: var(--site-radius);
+  background: var(--site-accent);
+  color: var(--site-accent-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Dar alanda (ör. 2–4 sütunun içinde) "Geniş" kart da alt alta dizilir. */
+@container (max-width: 34rem) {
+  .stk-product-card[data-variant="wide"] {
+    grid-template-columns: 1fr;
+  }
+}
+.stk-product-card[data-variant="compact"] {
+  width: 100%;
+}

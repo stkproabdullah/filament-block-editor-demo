@@ -1,0 +1,474 @@
+/*
+ * NextPress design tokens: the ONLY file where color, spacing, radius,
+ * typography, shadow and motion values are defined.
+ *
+ * Rules (see CLAUDE.md > Design System):
+ * - Components never contain raw values (hex codes, px, arbitrary Tailwind values).
+ * - Pure black (#000) is never used. `black` maps to our navy.
+ * - Color outside the navy/blue-gray scale is reserved for status
+ *   (success, warning, destructive).
+ * - Contrast is verified by src/ui/styles/tokens.test.ts.
+ *
+ * Structure:
+ *   1. Imports
+ *   2. Reset Tailwind's default scales we replace
+ *   3. Static scales (spacing, type, shadow, motion)
+ *   4. Primitive palette (raw values)
+ *   5. Semantic colors per mode (light = :root, dark = .dark)
+ *   6. Tailwind name mapping (@theme inline)
+ *   7. Base styles (focus ring, reduced motion)
+ *
+ * shadcn/ui writes new CSS variables into this file (components.json points here).
+ */
+
+/* 1. Imports ------------------------------------------------------------ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn-tailwind.css"; /* DEMO: shadcn paketinin yalnızca bu CSS dosyası kopyalandı */
+
+/* Dark mode is class based: <html class="dark">, set by src/ui/theme/theme-script.ts */
+@custom-variant dark (&:is(.dark *));
+
+/* 2. Reset defaults ------------------------------------------------------- */
+/* Tailwind's built-in palette, radii, fonts, shadows and type sizes are removed
+ * so only NextPress tokens exist. Class names stay standard (text-sm, shadow-md,
+ * bg-black/10 ...) and are re-mapped below, so shadcn/ui components keep working
+ * unchanged. tokens.test.ts fails if any class used in src/ui loses its CSS. */
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --font-*: initial;
+  --shadow-*: initial;
+  --text-*: initial;
+}
+
+/* 3. Static scales -------------------------------------------------------- */
+@theme {
+  /* Spacing: every p-*, m-*, gap-*, w-*, h-* is a multiple of this 4px unit.
+   * Numeric steps keep their standard Tailwind meaning (h-8 is always 32px). */
+  --spacing: 0.25rem;
+
+  /* Component sizes. Named spacing tokens, so one value serves every
+   * utility: h-control, size-control-icon, px-control-x, -mx-dialog ...
+   * Kit controls (src/ui/components) must use these instead of numeric
+   * steps; src/ui/components/control-sizes.test.ts enforces it. */
+
+  /* Control height: buttons, inputs, selects, menu triggers. */
+  --spacing-control-xs: 1.75rem; /* 28px */
+  --spacing-control-sm: 2rem; /* 32px */
+  --spacing-control: 2.5rem; /* 40px, default */
+  --spacing-control-lg: 2.75rem; /* 44px */
+  --spacing-control-xl: 3rem; /* 48px, two-line items (sidebar header) */
+
+  /* Icon-only control (square). */
+  --spacing-control-icon-xs: 1.75rem; /* 28px */
+  --spacing-control-icon-sm: 2rem; /* 32px */
+  --spacing-control-icon: 2.5rem; /* 40px */
+  --spacing-control-icon-lg: 2.75rem; /* 44px */
+
+  /* Horizontal padding inside a control. */
+  --spacing-control-x-xs: 0.5rem; /* 8px */
+  --spacing-control-x-sm: 0.75rem; /* 12px */
+  --spacing-control-x: 1rem; /* 16px */
+  --spacing-control-x-lg: 1.25rem; /* 20px */
+
+  /* Gap between neighbouring controls (button rows, dialog actions). */
+  --spacing-controls: 0.75rem; /* 12px */
+
+  /* Menus (dropdown, context menu, menubar). */
+  --spacing-menu: 0.375rem; /* 6px, popup padding */
+  --spacing-menu-item-x: 0.5rem; /* 8px */
+  --spacing-menu-item-y: 0.5rem; /* 8px, item height 36px with text-sm */
+
+  /* Dialogs and other overlay panels. */
+  --spacing-dialog: 1.25rem; /* 20px, padding and section gap */
+
+  /* Command palette list: group padding and heading (2rem) plus exactly
+   * eight whole items (0.75rem padding + one text-sm line each), so no item
+   * is cut in half; follows text-sm's line height on wide screens. */
+  --spacing-palette: calc(2rem + 8 * (0.75rem + var(--text-sm--line-height)));
+
+  /* Admin frame. */
+  --spacing-topbar: 3.5rem; /* 56px, top bar height */
+  --spacing-sidebar-collapsed: 3.5rem; /* 56px, icon-only sidebar */
+  --spacing-page-x: 2rem; /* 32px, page side padding (desktop) */
+  --spacing-page-y: 2.5rem; /* 40px, page top/bottom padding */
+  --spacing-section: 2rem; /* 32px, gap between page sections */
+  --spacing-grid: 1.25rem; /* 20px, gap between dashboard cards */
+  --spacing-card: 1.25rem; /* 20px, card padding */
+
+  /* Page widths, chosen per page type by <AdminPage width>. */
+  --container-page-wide: 100rem; /* 1600px: dashboards and lists */
+  --container-page-narrow: 48rem; /* 768px: forms and settings */
+  --container-editor-panel: 20rem; /* 320px: inserter and settings panels */
+
+  /* Type scale (size + line height). */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+  --text-5xl: 2.5rem;
+  --text-5xl--line-height: 1.15;
+
+  /* Type roles: one class sets size, line height, weight and tracking, so
+   * every page and card title looks the same. */
+  --text-title: 1.875rem; /* 30px, page title (h1) */
+  --text-title--line-height: 2.25rem;
+  --text-title--font-weight: 600;
+  --text-title--letter-spacing: -0.02em;
+  --text-heading: 1rem; /* 16px, card and section titles */
+  --text-heading--line-height: 1.5rem;
+  --text-heading--font-weight: 600;
+  --text-heading--letter-spacing: -0.01em;
+  --text-stat: 1.875rem; /* 30px, the number on a stat card */
+  --text-stat--line-height: 2.25rem;
+  --text-stat--font-weight: 600;
+  --text-stat--letter-spacing: -0.02em;
+  --text-label: 0.75rem; /* 12px, sidebar section and stat labels */
+  --text-label--line-height: 1rem;
+  --text-label--font-weight: 600;
+  --text-label--letter-spacing: 0.01em;
+
+  /* Shadows: barely there. Navy tinted, never black. */
+  --shadow-2xs: 0 1px 0 0 rgb(11 16 32 / 0.03);
+  --shadow-xs: 0 1px 2px 0 rgb(11 16 32 / 0.04);
+  --shadow: 0 1px 2px 0 rgb(11 16 32 / 0.05);
+  --shadow-sm: 0 1px 2px 0 rgb(11 16 32 / 0.05);
+  --shadow-md: 0 2px 6px -1px rgb(11 16 32 / 0.06);
+  --shadow-lg: 0 4px 12px -2px rgb(11 16 32 / 0.07);
+  --shadow-xl: 0 8px 20px -4px rgb(11 16 32 / 0.08);
+  --shadow-2xl: 0 12px 28px -6px rgb(11 16 32 / 0.1);
+  /* Cards at rest and under the pointer; the selected sidebar item. */
+  --shadow-card: 0 1px 2px 0 rgb(11 16 32 / 0.04);
+  --shadow-card-hover: 0 4px 12px -4px rgb(11 16 32 / 0.1);
+  --shadow-raised:
+    0 0 0 1px var(--sidebar-border), 0 1px 2px 0 rgb(11 16 32 / 0.06);
+
+  /* Motion: soft and short. */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* 4. Primitive palette ---------------------------------------------------- */
+/* Raw values. Only semantic tokens (section 5) may reference these.
+ * All grays share a blue undertone (hue 222-226). */
+:root {
+  --np-white: #ffffff;
+
+  --np-gray-50: #f6f7fa;
+  --np-gray-100: #edeff4;
+  --np-gray-150: #e7e9ef; /* off-white: dark-mode text */
+  --np-gray-200: #e2e5ec;
+  --np-gray-300: #c3c8d4;
+  --np-gray-400: #9ba2b6;
+  --np-gray-500: #868da1;
+  --np-gray-525: #6f7790;
+  --np-gray-550: #626b86;
+  --np-gray-600: #575f75;
+  --np-gray-650: #3a4363;
+  --np-gray-700: #2b3450;
+  --np-gray-750: #252d44;
+  --np-gray-800: #1e263b;
+  --np-gray-850: #161d30;
+  --np-gray-900: #121829;
+  --np-gray-950: #0b1020; /* brand navy */
+
+  --np-red-600: #c2282e;
+  --np-red-300: #f69193;
+  --np-green-700: #147236;
+  --np-green-300: #4dc48b;
+  --np-amber-700: #975400;
+  --np-amber-300: #e8b04b;
+
+  /* Corner radius base; the scale in section 6 derives from it. */
+  --radius: 0.375rem;
+}
+
+/* 5. Semantic colors ------------------------------------------------------ */
+/* Light mode: three surfaces. The sidebar is the deepest (gray-100), the
+ * page ground sits above it (gray-50), cards are white. Navy text and primary. */
+:root {
+  color-scheme: light;
+
+  --background: var(--np-gray-50);
+  --foreground: var(--np-gray-950);
+  --card: var(--np-white);
+  --card-foreground: var(--np-gray-950);
+  --popover: var(--np-white);
+  --popover-foreground: var(--np-gray-950);
+  --primary: var(--np-gray-950);
+  --primary-foreground: var(--np-white);
+  --secondary: var(--np-gray-100);
+  --secondary-foreground: var(--np-gray-950);
+  /* Same step as accent: used for highlighted items (command palette). */
+  --muted: var(--np-gray-200);
+  --muted-foreground: var(--np-gray-600);
+  --accent: var(--np-gray-200);
+  --accent-foreground: var(--np-gray-950);
+  --border: var(--np-gray-200);
+  --card-border: var(--np-gray-200);
+  --card-border-hover: var(--np-gray-300);
+  --input: var(--np-gray-500);
+  --ring: var(--np-gray-950);
+
+  --destructive: var(--np-red-600);
+  --destructive-foreground: var(--np-white);
+  --success: var(--np-green-700);
+  --success-foreground: var(--np-white);
+  --warning: var(--np-amber-700);
+  --warning-foreground: var(--np-white);
+
+  --chart-1: var(--np-gray-950);
+  --chart-2: var(--np-gray-650);
+  --chart-3: var(--np-gray-550);
+  --chart-4: var(--np-gray-400);
+  --chart-5: var(--np-gray-300);
+
+  --sidebar: var(--np-gray-100);
+  --sidebar-foreground: var(--np-gray-950);
+  /* Items that are not selected are quieter than the selected one. */
+  --sidebar-muted-foreground: var(--np-gray-600);
+  /* The selected item: a white, slightly raised tile with navy text. */
+  --sidebar-active: var(--np-white);
+  --sidebar-active-foreground: var(--np-gray-950);
+  --sidebar-primary: var(--np-gray-950);
+  --sidebar-primary-foreground: var(--np-white);
+  --sidebar-accent: var(--np-gray-200);
+  --sidebar-accent-foreground: var(--np-gray-950);
+  --sidebar-border: var(--np-gray-200);
+  --sidebar-ring: var(--np-gray-950);
+}
+
+/* Dark mode: navy ground; sidebar, cards, popovers and highlights each one
+ * step lighter than the surface below. Off-white text. */
+.dark {
+  color-scheme: dark;
+
+  --background: var(--np-gray-950);
+  --foreground: var(--np-gray-150);
+  --card: var(--np-gray-850);
+  --card-foreground: var(--np-gray-150);
+  --popover: var(--np-gray-800);
+  --popover-foreground: var(--np-gray-150);
+  --primary: var(--np-gray-150);
+  --primary-foreground: var(--np-gray-950);
+  --secondary: var(--np-gray-800);
+  --secondary-foreground: var(--np-gray-150);
+  /* Must differ from --popover: highlighted items sit on popovers. */
+  --muted: var(--np-gray-700);
+  --muted-foreground: var(--np-gray-400);
+  --accent: var(--np-gray-700);
+  --accent-foreground: var(--np-gray-150);
+  --border: var(--np-gray-750);
+  --card-border: var(--np-gray-750);
+  --card-border-hover: var(--np-gray-650);
+  --input: var(--np-gray-525);
+  --ring: var(--np-gray-150);
+
+  --destructive: var(--np-red-300);
+  --destructive-foreground: var(--np-gray-950);
+  --success: var(--np-green-300);
+  --success-foreground: var(--np-gray-950);
+  --warning: var(--np-amber-300);
+  --warning-foreground: var(--np-gray-950);
+
+  --chart-1: var(--np-gray-150);
+  --chart-2: var(--np-gray-300);
+  --chart-3: var(--np-gray-400);
+  --chart-4: var(--np-gray-550);
+  --chart-5: var(--np-gray-650);
+
+  --sidebar: var(--np-gray-900);
+  --sidebar-foreground: var(--np-gray-150);
+  --sidebar-muted-foreground: var(--np-gray-400);
+  --sidebar-active: var(--np-gray-800);
+  --sidebar-active-foreground: var(--np-gray-150);
+  --sidebar-primary: var(--np-gray-150);
+  --sidebar-primary-foreground: var(--np-gray-950);
+  --sidebar-accent: var(--np-gray-850);
+  --sidebar-accent-foreground: var(--np-gray-150);
+  --sidebar-border: var(--np-gray-750);
+  --sidebar-ring: var(--np-gray-150);
+}
+
+/* 6. Tailwind name mapping ------------------------------------------------ */
+@theme inline {
+  /* Fonts: --font-inter is injected by next/font in src/app/layout.tsx. */
+  /* DEMO: next/font yok; --font-inter tanımsızsa sistem fontu kullanılır. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+
+  /* Standard names used by shadcn/ui, mapped to NextPress values. */
+  --color-black: var(--np-gray-950);
+  --color-white: var(--np-white);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-card-border: var(--card-border);
+  --color-card-border-hover: var(--card-border-hover);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Dashboard stat row: 1 column on phones, 2 on tablets, 3 from 1024px and
+ * one row (up to 6 cards, --stat-columns) from 1536px. */
+@utility grid-stats {
+  display: grid;
+  gap: var(--spacing-grid);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (width >= 96rem) {
+    grid-template-columns: repeat(var(--stat-columns, 6), minmax(0, 1fr));
+  }
+}
+
+/* Block editor content (Tiptap's HTML). Mirrors how blocks render on the
+ * site, so writing looks like the result. */
+/* Fallback site variables for the editor canvas (src/blocks/blocks.css
+ * reads them), with zero specificity: the active theme's CSS, which the
+ * editor page loads too, always wins. */
+:where([data-site]) {
+  --site-bg: var(--background);
+  --site-text: var(--foreground);
+  --site-muted: var(--muted-foreground);
+  --site-border: var(--border);
+  --site-surface: var(--muted);
+  --site-accent: var(--primary);
+  --site-accent-text: var(--primary-foreground);
+  --site-link: var(--foreground);
+  --site-font-body: var(--font-sans);
+  --site-font-heading: var(--font-heading);
+  --site-font-mono: var(--font-mono);
+  --site-radius: var(--radius-md);
+  --site-radius-large: var(--radius-lg);
+  --site-text-base: 1.125rem;
+  --site-line-height: 1.75;
+  --site-content-width: 45rem;
+}
+
+/* The editor canvas: only editing aids. The blocks' look comes from
+ * src/blocks/blocks.css, shared with the public site. */
+@utility editor-prose {
+  & :focus-visible {
+    outline: none;
+  }
+  /* Placeholder of the empty block under the cursor (Tiptap). */
+  & .is-empty::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+    color: var(--muted-foreground);
+  }
+}
+
+/* 7. Base styles ---------------------------------------------------------- */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  /* Wide screens (1280px and up): body text one step larger, 14px -> 15px.
+   * text-sm is the admin's body size (tables, cards, menus, controls), so
+   * everything that reads as text grows together. Headings and labels keep
+   * their own sizes. */
+  @media (min-width: 80rem) {
+    :root {
+      --text-sm: 0.9375rem;
+      --text-sm--line-height: 1.375rem;
+    }
+  }
+
+  /* Visible focus ring for anything that does not draw its own. */
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

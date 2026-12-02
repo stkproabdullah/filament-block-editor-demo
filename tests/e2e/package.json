@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Kabul testi: host'tan http://localhost:8000'e karşı (Chrome kanalı).",
+  "scripts": {
+    "test": "node acceptance.mjs ./shots && node columns.mjs ./shots"
+  },
+  "devDependencies": {
+    "playwright": "1.65.0"
+  }
+}
